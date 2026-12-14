@@ -1,6 +1,6 @@
 @use '@/components/colores';
 // Ver si es mejor tener este css para darle estilo a todos los tipos de lista 
-  // (ya que este css y el archivo tsx que lo utiliza funcionan para generar cualquier tipo de lista de productos a ser utilizada) o separarlos
+// (ya que este css y el archivo tsx que lo utiliza funcionan para generar cualquier tipo de lista de productos a ser utilizada) o separarlos
 
 .producto {
   -webkit-user-select: none;
@@ -26,15 +26,18 @@
   .producto {
     display: flex;
     width: 100%;
-    font-size: 1.25em;
+    height: 70px;
+    font-size: 1.5em;
     padding: 0.75rem;
-    background: colores.$baseD1; 
+    background: colores.$baseD1;
     align-items: center;
     border-bottom: 1px solid colores.$fondo;
+
     &:hover {
       color: colores.$secundario2;
     }
   }
+
   .subrayado-completo:empty {
     border-bottom: 1px dashed colores.$secundario2;
     display: block;
@@ -43,6 +46,7 @@
     top: -50%;
     flex-grow: 50;
   }
+
   .nombre {
     flex-grow: 2;
   }
@@ -53,6 +57,7 @@
     padding-right: 0.5rem;
     color: colores.$precio;
   }
+
   .cantidad {
     align-self: center;
     padding: 0rem 0.5rem;
@@ -64,6 +69,7 @@
 .productos-gestion {
   display: flex;
   flex-direction: column;
+
   .producto {
     $borde-color: colores.$base;
     background: colores.$baseD3;
@@ -74,12 +80,13 @@
     align-items: center;
     border-bottom: 1px solid $borde-color;
     width: 100%;
-    
+
     &:hover {
       .ingredientes {
         display: inline-block;
       }
     }
+
     .datos {
       display: flex;
       width: 100%;
@@ -87,13 +94,16 @@
       align-items: center;
     }
 
-    .nombre, .precio {
+    .nombre,
+    .precio {
       border-collapse: collapse;
       text-transform: uppercase;
+
       &:last-child {
         border-right: 1px solid $borde-color;
       }
     }
+
     .nombre {
       height: 40px;
       padding: 0.75rem;
@@ -101,18 +111,21 @@
       -webkit-user-select: text;
       user-select: text;
     }
+
     .precio {
       display: block;
       width: 10%;
       font-size: 1rem;
       color: colores.$precio;
     }
+
     .acciones {
       width: 10%;
       display: flex;
       justify-content: center;
       align-items: center;
     }
+
     .ingredientes {
       width: 100%;
       max-height: 100%;
@@ -121,10 +134,12 @@
       display: none;
       padding: 0.5rem 1rem;
       padding-top: 0rem;
+
       .ingrediente {
         display: flex;
         justify-content: space-between;
         padding-left: 1rem;
+
         span {
           width: 33.333333%;
         }
@@ -135,10 +150,14 @@
 
 .productos-cuenta {
   width: 100%;
+
   .producto {
     width: 100%;
 
-    .nombre, .precio, .cantidad, .acciones {
+    .nombre,
+    .precio,
+    .cantidad,
+    .acciones {
       padding: 0.5rem 0rem;
       display: inline-flex;
       align-items: center;
@@ -155,6 +174,7 @@
       color: colores.$precio;
       text-align: center;
     }
+
     .cantidad {
       text-align: center;
       //padding: 0rem 0.5rem;
@@ -163,6 +183,7 @@
       color: colores.$cantidad;
       font-size: 1rem;
     }
+
     .acciones {
       text-align: center;
     }
@@ -170,29 +191,28 @@
 }
 
 .productos-gasto {
-  
+
   .producto {
-    .nombre, .precio, .cantidad, .acciones {
 
-    }
-    .nombre {
+    .nombre,
+    .precio,
+    .cantidad,
+    .acciones {}
 
-    }
-    .precio {
+    .nombre {}
 
-    }
-    .cantidad {
+    .precio {}
 
-    }
-    .acciones {
+    .cantidad {}
 
-    }
- }
+    .acciones {}
+  }
 }
 
 .productos-busqueda-cuenta {
   width: 100%;
   overflow: auto;
+
   .producto {
     padding: 0.75rem;
     display: flex;
@@ -200,17 +220,22 @@
     width: 100%;
     font-size: 1.20rem;
     border-bottom: 1px solid colores.$base;
-    .nombre, .precio, .cantidad, .acciones {
-    }
+
+    .nombre,
+    .precio,
+    .cantidad,
+    .acciones {}
+
     .nombre {
       color: colores.$secundario2C5;
     }
+
     .precio {
       color: colores.$base2;
     }
-    .cantidad {
-    }
-    .acciones {
-    }
+
+    .cantidad {}
+
+    .acciones {}
   }
 }

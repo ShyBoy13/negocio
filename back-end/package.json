@@ -13,13 +13,13 @@
   "type": "module",
   "dependencies": {
     "express": "^5.2.1",
-    "mongodb": "7.7"
+    "mongodb": "^7.10.0"
   },
   "devDependencies": {
     "@types/body-parser": "^1.19.6",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.4",
-    "nodemon": "^3.1.14",
+    "nodemon": "^3.1.11",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
