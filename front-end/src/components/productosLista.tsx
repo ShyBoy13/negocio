@@ -18,7 +18,7 @@ interface IngredienteProps {
 
 function Extra({ nombre, precio, costo }: Extra) {
   return (
-    <div>
+    <div className={styles["extra"]}>
       <span>{nombre}</span>
       <span>{precio}</span>
       <span>{costo}</span>
@@ -28,7 +28,8 @@ function Extra({ nombre, precio, costo }: Extra) {
 
 function Extras({ extras }: { extras: Extras }) {
   return (
-    <div>
+    <div className={styles["extras"]}>
+      <p>extras</p>
       {extras.map((e, i) => (
         <Extra key={i} nombre={e.nombre} precio={e.precio} costo={e.costo} />
       ))}
@@ -91,27 +92,32 @@ function Producto({
   const ingredientesElemRef = useRef<HTMLDivElement>(null);
 
   const nombreElem = <div className={styles["nombre"]}>{producto.nombre}</div>;
+
   const precioElem = (
     <div className={styles["precio"]}>
       {producto.cantidad ? producto.cantidad * producto.precio : producto.precio}
     </div>
   );
-  const componenteAccionesElem = props.componenteAcciones ? (
+
+  const componenteAccionesElem = props.componenteAcciones && (
     <div id={producto._id?.toString()} className={styles["acciones"]}>
       {props.componenteAcciones}
     </div>
-  ) : undefined;
-  const ingredientesElem = producto.ingredientes ? (
+  );
+
+  const ingredientesElem = producto.ingredientes && producto.ingredientes.length > 0 && (
     <Ingredientes
       ref={ingredientesElemRef}
       ingredientes={producto.ingredientes}
       total={producto.costo}
     />
-  ) : (
-    producto.ingredientes
   );
+
+  const extrasElem = producto.extras && producto.extras.length > 0 && (
+    <Extras extras={producto.extras} />
+  );
+
   const separadorElem = <div className={styles["subrayado-completo"]}></div>;
-  const extrasElem = producto.extras ? <Extras extras={producto.extras} /> : producto.extras;
   const cantidadElem = <div className={styles["cantidad"]}>{producto.cantidad}</div>;
 
   let contenido;
@@ -125,12 +131,15 @@ function Producto({
   if (tipo === "gestion") {
     contenido = (
       <>
-        <div className={styles["datos"]}>
+        <div className={styles["principal"]}>
           {nombreElem}
           {precioElem}
           {componenteAccionesElem}
         </div>
-        {producto.ingredientes && producto.ingredientes.length > 0 ? ingredientesElem : undefined}
+        <div className={styles["secundario"]}>
+          {ingredientesElem}
+          {extrasElem}
+        </div>
       </>
     );
   } else if (tipo === "cobro") {
@@ -178,6 +187,7 @@ function Producto({
 }
 
 export function Gestion({ productos, props }: { productos: Productos; props: ProductosProps }) {
+  console.log(productos);
   return (
     <section className={styles["productos-gestion"]}>
       {productos.map((producto: Producto) => (
