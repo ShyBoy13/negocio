@@ -1,12 +1,12 @@
-import type { Extras, Ingredientes, Producto, Productos } from "../types";
-import styles from "./productos-gestion.module.scss";
+import type { ExtrasTipo, IngredientesTipo, ProductoTipo, ProductosTipo } from "../types";
+import styles from "./gestion.module.scss";
 import {
   insertarProductoServidor,
   eliminarProductoServidor,
   obtenerProductosServidor,
 } from "@/api/productos";
-import { Ingrediente, Gestion } from "@/components/productosLista";
-import { useEffect, useRef, useState, type MouseEvent, type RefObject } from "react";
+import GestionProductos, { Ingredientes } from "@/components/gestionProductos";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 const AgregarProducto = ({
   agregarProducto,
@@ -101,7 +101,7 @@ const AgregarIngredientes = ({
   ingredientes,
   agregarIngrediente,
 }: {
-  ingredientes: Ingredientes;
+  ingredientes: IngredientesTipo;
   agregarIngrediente: (nombre: string, costo: number, cantidad: number, medida: string) => void;
 }) => {
   const agregarIngredientesRef = useRef<HTMLFormElement>(null);
@@ -200,9 +200,7 @@ const AgregarIngredientes = ({
         value="agregar un ingrediente"
       />
       <output className={styles["ingredientes-formulario"]}>
-        {ingredientes.map((ingrediente, i) => (
-          <Ingrediente key={i} ingrediente={ingrediente} />
-        ))}
+        <Ingredientes ingredientes={ingredientes} />
       </output>
     </form>
   );
@@ -212,7 +210,7 @@ const AgregarExtras = ({
   extras,
   agregarExtra,
 }: {
-  extras: Extras;
+  extras: ExtrasTipo;
   agregarExtra: (nombre: string, precio: number, costo: number) => void;
 }) => {
   const botonAgregarExtraRef = useRef<HTMLInputElement>(null);
@@ -300,10 +298,15 @@ const AgregarExtras = ({
 const ProductoFormulario = ({
   agregarProductoSv,
 }: {
-  agregarProductoSv: (ings: Ingredientes, nombre: string, precio: number, extras: Extras) => void;
+  agregarProductoSv: (
+    ings: IngredientesTipo,
+    nombre: string,
+    precio: number,
+    extras: ExtrasTipo,
+  ) => void;
 }) => {
-  const [ingredientes, ponerIngredientes] = useState<Ingredientes>([]);
-  const [extras, ponerExtras] = useState<Extras>([]);
+  const [ingredientes, ponerIngredientes] = useState<IngredientesTipo>([]);
+  const [extras, ponerExtras] = useState<ExtrasTipo>([]);
 
   const agregarProducto = (nombre: string, precio: number) => {
     agregarProductoSv(ingredientes, nombre, precio, extras);
@@ -331,11 +334,6 @@ const ProductoFormulario = ({
       }),
     );
   };
-  // CODIGO MEJORABLE
-  // Cambiar los formularios por elementos normales y buscar los eementos por el "name"
-  // Ver si hay una mejor forma de hacer la verificacion de los inputs
-  // Cambiar el 'precio' de los ingredientes por COSTO
-  //
 
   return (
     <section className={styles["agregar-producto-contenedor"]}>
@@ -349,21 +347,22 @@ const ProductoFormulario = ({
 };
 
 export default function GestionPag() {
-  const [productos, ponerProductos] = useState<Productos>([]);
+  const [productos, ponerProductos] = useState<ProductosTipo>([]);
 
-  const eliminarProducto1 = (e: React.MouseEvent<HTMLElement>) => {
-    const productoId = e.target instanceof HTMLButtonElement && e.target.parentElement?.id;
-    if (productoId) eliminarProductoServidor(productoId);
-    ponerProductos(productos.filter((p) => p._id !== productoId));
+  const eliminarProducto = (id: string, accion: string) => {
+    if (id && accion === "eliminar") {
+      eliminarProductoServidor(id);
+      ponerProductos(productos.filter((p) => p._id !== id));
+    }
   };
 
   const agregarProductoSv = async (
-    ingredientes: Ingredientes,
+    ingredientes: IngredientesTipo,
     nombre: string,
     precio: number = 0,
-    extras: Extras,
+    extras: ExtrasTipo,
   ) => {
-    const producto: Producto = {
+    const producto: ProductoTipo = {
       _id: undefined,
       ingredientes,
       nombre,
@@ -378,11 +377,6 @@ export default function GestionPag() {
     }
   };
 
-  const verIngredientes = (_: Producto, elem: RefObject<HTMLElement>) => {
-    console.log(elem);
-    //elem.current.classList.toggle(styles['expandir'])
-  };
-
   useEffect(() => {
     obtenerProductosServidor().then(ponerProductos);
   }, []);
@@ -395,17 +389,7 @@ export default function GestionPag() {
           <div className={styles["nombre"]}>Nombre</div>
           <div className={styles["precio"]}>Precio</div>
         </article>
-        <Gestion
-          productos={productos}
-          props={{
-            productoClick: verIngredientes,
-            componenteAcciones: (
-              <button className={styles["boton"]} onClick={eliminarProducto1}>
-                x
-              </button>
-            ),
-          }}
-        />
+        <GestionProductos productos={productos} productoAccion={eliminarProducto} />
       </section>
     </main>
   );

@@ -1,51 +1,21 @@
 "use client";
-import { use, useEffect, useRef, useState } from "react";
-import { BusquedaCuenta, Cobro } from "@/components/productosLista";
+import { useEffect, useRef, useState } from "react";
+import { ProductosCobro } from "@/components/cobroProductos";
 import { insertarCuentaServidor } from "@/api/cuentas";
 import styles from "./cobro.module.scss";
 
-import type { Cuenta, Producto, ProductoCuenta, Productos } from "@/types/index.ts";
-
-export const BuscarProductos = ({
-  productosLista,
-  actualizarCuentaProductos,
-}: {
-  productosLista: Productos;
-  actualizarCuentaProductos: (p: Producto) => void;
-}) => {
-  const [busqueda, ponerBusqueda] = useState<string>("");
-
-  const buscarProducto = (e: React.ChangeEvent<HTMLInputElement>) => {
-    ponerBusqueda(e.target.value);
-  };
-
-  return (
-    <section className={styles["buscar-productos-cont"]}>
-      <div className={styles["buscar-producto-form"]}>
-        <input
-          onChange={buscarProducto}
-          className={styles["buscar-producto-texto"]}
-          type="text"
-          placeholder="Buscar producto"
-        />
-      </div>
-      <BusquedaCuenta
-        productos={productosLista}
-        busqueda={busqueda}
-        props={{ productoClick: actualizarCuentaProductos }}
-      />
-    </section>
-  );
-};
+import type { CuentaTipo, ProductoCuentaTipo, ProductosTipo } from "@/types/index.ts";
+import { obtenerProductosServidor } from "@/api/productos";
+import BusquedaProductos from "@/components/cobroProductosBusqueda";
 
 const CuentaCliente = ({
   cuenta,
   mandarCuenta,
-  eliminarProducto,
+  productoAccion,
 }: {
-  cuenta: Cuenta;
+  cuenta: CuentaTipo;
   mandarCuenta: () => void;
-  eliminarProducto: (productoId: string, quitarTodo?: boolean) => void;
+  productoAccion: (p_id: string, accion: string) => void;
 }) => {
   const [pago, ponerPago] = useState(0);
 
@@ -54,40 +24,8 @@ const CuentaCliente = ({
   const valorDolarRef = useRef<HTMLInputElement>(null);
   const pagoRef = useRef<HTMLInputElement>(null);
 
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const handlePointerDown = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const productoElem =
-      e.target instanceof HTMLButtonElement && e.target.closest<HTMLElement>("[data-id]");
-    if (productoElem) {
-      timer.current = setTimeout(() => {
-        if (productoElem.dataset.id) {
-          eliminarProducto(productoElem.dataset.id, true);
-        }
-      }, 800);
-    }
-  };
-
-  const handlePointerUp = () => {
-    if (timer.current) clearTimeout(timer.current);
-  };
-
-  const handlePointerLeave = () => {
-    if (timer.current) clearTimeout(timer.current);
-  };
-
   const aceptarCuenta = () => {
     if (confirm("La cuenta es correcta?")) mandarCuenta();
-  };
-
-  const quitarProducto = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const productoElem =
-      e.target instanceof HTMLButtonElement && e.target.closest<HTMLElement>("[data-id]");
-    if (productoElem && productoElem.dataset.id) {
-      eliminarProducto(productoElem.dataset.id);
-    } else {
-      console.error("No se pudo encontrar el producto a eliminar");
-    }
   };
 
   const calcularCambio = () => {
@@ -128,23 +66,7 @@ const CuentaCliente = ({
   return (
     <section className={styles["cuenta-cont"]}>
       <div className={styles["cuenta-productos-cont"]}>
-        <Cobro
-          productos={cuenta.productos}
-          props={{
-            componenteAcciones: (
-              <button
-                onClick={quitarProducto}
-                onPointerDown={handlePointerDown}
-                onPointerUp={handlePointerUp}
-                onPointerLeave={handlePointerLeave}
-                id="producto-cuenta-quitar"
-                className={styles["producto-cuenta-quitar"]}
-              >
-                —
-              </button>
-            ),
-          }}
-        />
+        <ProductosCobro productos={cuenta.productos} productoAccion={productoAccion} />
       </div>
       <div className={styles["cuenta-total"]}>
         <span>Total: {cuenta.productos.length > 0 ? cuenta.total : 0}</span>
@@ -211,19 +133,16 @@ const Cambio = ({ pago, totalProductos }: { pago: number; totalProductos: number
   );
 };
 
-export default function CobroPag({
-  productosLista,
-}: {
-  productosLista: Productos | Promise<Productos>;
-}) {
-  const cuentaVacia = { productos: [], fecha: new Date(), total: 0 };
-  const [cuentaProductos, ponerCuentaProductos] = useState<Cuenta>(cuentaVacia);
-  const productos = Array.isArray(productosLista) ? productosLista : use(productosLista);
+export default function CobroPag() {
+  const cuentaVacia: CuentaTipo = { productos: [], fecha: new Date(), total: 0 };
+  const [cuenta, ponerCuenta] = useState<CuentaTipo>(cuentaVacia);
+  const [productos, ponerProductos] = useState<ProductosTipo>([]);
 
-  const agregarProducto = (p: Producto) => {
-    const cuentaProductosObj = Object.assign({}, cuentaProductos);
+  const agregarProducto = (id: string, accion: string) => {
+    if (!(id && accion === "seleccionar")) return;
+    const cuentaProductosObj = Object.assign({}, cuenta);
     const productoRepetido = cuentaProductosObj.productos.find(
-      (productoObj) => productoObj._id == p?._id,
+      (productoObj) => productoObj._id == id,
     );
 
     if (productoRepetido) {
@@ -232,56 +151,62 @@ export default function CobroPag({
       productoRepetido.cantidad += 1;
       console.log("producto repetido + 1 cantidad", productoRepetido);
     } else {
-      const producto: ProductoCuenta = Object.assign({ cantidad: 1 }, p);
-      console.log("no es repetido", p);
+      const producto: ProductoCuentaTipo = Object.assign(
+        { cantidad: 1 },
+        productos.find((p) => p._id == id),
+      );
+      console.log("no es repetido");
       cuentaProductosObj.productos.push(producto);
     }
     cuentaProductosObj.total = cuentaProductosObj.productos.reduce(
       (total, producto) => total + producto.precio * producto.cantidad,
       0,
     );
-    ponerCuentaProductos(cuentaProductosObj);
+    ponerCuenta(cuentaProductosObj);
   };
 
-  const quitarUnProducto = (productoId: string, quitarTodo?: boolean) => {
-    const cuentaProductosObj = Object.assign({}, cuentaProductos);
-    const producto = cuentaProductos.productos.find((p) => p._id === productoId);
+  const quitarProducto = (id: string, accion: string) => {
+    if (!id) return console.error("No se pudo encontrar el producto a eliminar");
+    const cuentaProductosObj = Object.assign({}, cuenta);
+    const producto = cuentaProductosObj.productos.find((p) => p._id === id);
+
     if (producto) {
-      if (quitarTodo) producto.cantidad = 0;
-      if (producto.cantidad > 1) {
+      if (accion === "quitar" && producto.cantidad > 0) {
         producto.cantidad -= 1;
-      } else {
-        cuentaProductosObj.productos = cuentaProductos.productos.filter(
-          (producto) => producto._id !== productoId,
-        );
+      } else if (accion === "quitarTodos") {
+        producto.cantidad = 0;
       }
-      cuentaProductosObj.total = cuentaProductosObj.productos.reduce(
-        (total, producto) => total + producto.precio * producto.cantidad,
-        0,
-      );
-      ponerCuentaProductos(cuentaProductosObj);
+      if (producto.cantidad < 1) {
+        cuentaProductosObj.productos = cuenta.productos.filter((producto) => producto._id !== id);
+      }
     }
+    cuentaProductosObj.total = cuentaProductosObj.productos.reduce(
+      (total, producto) => total + producto.precio * producto.cantidad,
+      0,
+    );
+    ponerCuenta(cuentaProductosObj);
   };
 
   const terminarCuenta = () => {
-    const cuenta = Object.assign({}, cuentaProductos);
-    cuenta.fecha = new Date();
-    insertarCuentaServidor(cuentaProductos);
-    ponerCuentaProductos(cuentaVacia);
+    const cuentaTerminada = Object.assign({}, cuenta);
+    cuentaTerminada.fecha = new Date();
+    insertarCuentaServidor(cuentaTerminada);
+    ponerCuenta(cuentaVacia);
   };
 
   useEffect(() => {
-    console.log("Productos: ", productosLista);
-    console.log("Cuenta actualizada:", cuentaProductos);
-  }, [cuentaProductos, productosLista]);
+    obtenerProductosServidor().then((ps) => {
+      ponerProductos(ps);
+    });
+  }, []);
 
   return (
     <main className={styles["cobro-app"]}>
-      <BuscarProductos productosLista={productos} actualizarCuentaProductos={agregarProducto} />
+      <BusquedaProductos productos={productos} productoAccion={agregarProducto} />
       <CuentaCliente
-        cuenta={cuentaProductos}
+        cuenta={cuenta}
         mandarCuenta={terminarCuenta}
-        eliminarProducto={quitarUnProducto}
+        productoAccion={quitarProducto}
       />
     </main>
   );

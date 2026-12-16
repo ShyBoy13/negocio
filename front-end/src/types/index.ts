@@ -1,70 +1,63 @@
-import type { PointerEvent, ReactElement, RefObject } from "react";
+export type ProductosTipo = ProductoTipo[];
 
-export type Productos = Producto[]
+export type ExtrasTipo = ExtraTipo[];
 
-export type Extras = Extra[]
+export type ProductosCuentasTipo = ProductoCuentaTipo[];
 
-export type ProductosCuentas = ProductoCuenta[]
+type ID = string | undefined;
 
-type ID = string | undefined
-
-export interface Extra {
-  nombre: string,
-  precio: number,
-  costo?: number,
+export interface ExtraTipo {
+  nombre: string;
+  precio: number;
+  costo?: number;
 }
 
-export type HTMLElements = HTMLDivElement | HTMLElement | HTMLInputElement | null
+export type HTMLElements = HTMLDivElement | HTMLElement | HTMLInputElement | null;
 
-export interface Producto {
-  _id: ID,
-  nombre: string,
-  precio: number,
-  costo?: number,
-  cantidad?: number,
-  ingredientes?: Ingredientes,
-  extras?: Extras,
+export interface ProductoTipo {
+  _id: ID;
+  nombre: string;
+  precio: number;
+  costo?: number;
+  cantidad?: number;
+  ingredientes?: IngredientesTipo;
+  extras?: ExtrasTipo;
 }
 
-export interface ProductoCuenta extends Producto {
-  cantidad: number,
+export interface ProductoCuentaTipo extends ProductoTipo {
+  cantidad: number;
 }
 
-export interface ProductosProps {
-  productoClick?: (p: Producto, elem?: RefObject<HTMLDivElement | null>) => void,
-  componenteAcciones?: ReactElement //| ((e: PointerEvent) => void),
+export interface IngredienteTipo {
+  nombre: string;
+  costo: number;
+  cantidad: number;
+  medida: string;
 }
 
-export interface Ingrediente {
-  nombre: string,
-  costo: number,
-  cantidad: number,
-  medida: string,
-}
-
-export type Ingredientes = Ingrediente[]
+export type IngredientesTipo = IngredienteTipo[];
 
 export interface Gasto {
-  _id: ID,
-  ingredientes: Ingredientes,
-  costeTotal?: number,
-  productoId: string,
-  nombre?: string,
+  _id: ID;
+  ingredientes: IngredientesTipo;
+  costeTotal?: number;
+  productoId: string;
+  nombre?: string;
 }
 
 export interface GastoParam {
-  ingredientes: Ingredientes,
-  nombre?: string,
-  productoId: ID,
+  ingredientes: IngredientesTipo;
+  nombre?: string;
+  productoId: ID;
 }
 
-export interface Cuenta {
-  productos: ProductosCuentas,
-  _id?: string,
-  total: number,
-  fecha: Date,
+export interface CuentaTipo {
+  productos: ProductosCuentasTipo;
+  _id?: string;
+  total: number;
+  fecha: Date;
 }
 
-export type Cuentas = Cuenta[]
+export type CuentasTipo = CuentaTipo[];
 
-export type Gastos = Gasto[]
+export type GastosTipo = Gasto[];

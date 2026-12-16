@@ -1,0 +1,105 @@
+@use '@/components/colores';
+
+.productos-gestion {
+  display: flex;
+  flex-direction: column;
+
+  .producto {
+    $borde-color: colores.$base;
+    background: colores.$baseD3;
+    color: colores.$texto;
+    display: flex;
+    flex-wrap: wrap;
+    height: 100%;
+    align-items: center;
+    width: 100%;
+
+    &:hover {
+      outline: 2px solid #881111;
+      z-index: 200;
+
+      .secundario {
+        display: flex;
+        border-bottom: 1px solid #333;
+      }
+    }
+
+    .principal {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      border-bottom: 2px solid #222;
+    }
+
+    .nombre,
+    .precio {
+      border-collapse: collapse;
+      text-transform: uppercase;
+
+      &:last-child {
+        border-right: 1px solid $borde-color;
+      }
+    }
+
+    .nombre {
+      height: 40px;
+      padding: 0.75rem;
+      width: 80%;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .precio {
+      display: block;
+      width: 10%;
+      font-size: 1rem;
+      color: colores.$precio;
+    }
+
+    .acciones {
+      width: 10%;
+      display: flex;
+      padding: 0.5rem;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .accion {
+      border: none;
+      padding: 7px 11px;
+      background-color: colores.$baseD3;
+      color: colores.$secundario;
+      border: 1px solid colores.$secundario;
+
+      &:hover {
+        background: colores.$base;
+      }
+    }
+
+    .secundario {
+      display: none; //flex
+      width: 100%;
+    }
+
+    .ingredientes,
+    .extras {
+      width: 100%;
+      max-height: 100%;
+      //transition: height 0.5s ease;
+      //height: 0px;
+      padding: 0.5rem 1rem;
+
+      .ingrediente,
+      .extra {
+        display: flex;
+        justify-content: space-between;
+        padding-left: 1rem;
+
+        span {
+          width: 33.333333%;
+        }
+      }
+    }
+  }
+}
