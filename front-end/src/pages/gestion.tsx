@@ -324,9 +324,9 @@ const ProductoFormulario = ({
     const productoNuevo = Object.assign({}, productoVacio);
     productoNuevo.ingredientes = ingredientes;
     productoNuevo.extras = extras;
-    productoNuevo.nombre = nombre;
+    productoNuevo.nombre = nombre.trim().toLowerCase();
     productoNuevo.precio = precio;
-    productoNuevo.categoria = categoria;
+    productoNuevo.categoria = categoria.trim().toLowerCase();
     agregarProductoSv(productoNuevo);
   };
 
@@ -334,10 +334,10 @@ const ProductoFormulario = ({
     if (nombre !== "") {
       ponerIngredientes(
         ingredientes.concat({
-          nombre,
+          nombre: nombre.trim().toLowerCase(),
           costo: costo >= 0 ? costo : 0,
           cantidad: cantidad >= 0 ? cantidad : 0,
-          medida,
+          medida: medida.trim().toLowerCase(),
         }),
       );
     }
@@ -346,7 +346,7 @@ const ProductoFormulario = ({
   const agregarExtra = (nombre: string, precio: number, costo: number) => {
     ponerExtras(
       extras.concat({
-        nombre: nombre,
+        nombre: nombre.trim().toLowerCase(),
         costo: costo,
         precio: precio,
       }),
@@ -375,11 +375,13 @@ export default function GestionPag() {
   };
 
   const agregarProductoSv = async (producto: ProductoTipo) => {
-    console.log(producto);
-    const productoId = await insertarProductoServidor(producto);
+    const productoId = (await insertarProductoServidor(producto)).id;
     if (productoId) {
-      producto._id = productoId;
-      ponerProductos(productos.concat(producto));
+      const productoNuevo = {
+        ...producto,
+      };
+      productoNuevo._id = productoId;
+      ponerProductos(productos.concat(productoNuevo));
     }
   };
 

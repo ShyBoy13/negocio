@@ -20,10 +20,10 @@ export async function obtenerProductosServidor(): Promise<ProductosTipo> {
   return [];
 }
 
-export async function insertarProductoServidor(producto: ProductoTipo): Promise<string> {
+export async function insertarProductoServidor(producto: ProductoTipo): Promise<{ id: string }> {
   console.log(producto);
   producto.categoria = producto.categoria.toLowerCase();
-  producto.categoria = producto.nombre.toLowerCase();
+  producto.nombre = producto.nombre.toLowerCase();
   const respuesta = await fetch(url, {
     method: "POST",
     headers: {

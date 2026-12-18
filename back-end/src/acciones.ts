@@ -35,10 +35,10 @@ export async function crearProductoServidor(producto: Producto) {
   }
 
   const productoNuevo = {
-    nombre: producto.nombre,
+    nombre: producto.nombre.trim(),
     precio: producto.precio,
     extras: producto.extras,
-    categoria: producto.categoria,
+    categoria: producto.categoria.trim(),
     ingredientes: producto.ingredientes,
     costo,
   };
