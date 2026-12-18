@@ -22,7 +22,6 @@ function Producto({
       className={styles["producto"]}
     >
       <div className={styles["nombre"]}>{producto.nombre}</div>
-      <div className={styles["subrayado-completo"]}></div>
     </article>
   );
 }

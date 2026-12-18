@@ -2,6 +2,8 @@
 
 .buscar-productos-cont {
   padding: 1rem;
+  height: 100%;
+  width: 100%;
   background-color: colores.$baseD3;
 }
 
@@ -30,8 +32,7 @@
   flex-direction: column;
   align-items: center;
   background-color: colores.$baseD3;
-  padding: 1rem;
-  border-bottom: 1px solid colores.$base;
+  padding: 0.5rem 0rem;
   $borde-producto-vertical: 2px dashed colores.$secundario;
   $borde-producto-horizontal: 2px dashed colores.$secundario;
 
@@ -46,6 +47,7 @@
     border-bottom: $borde-producto-vertical;
     border-left: $borde-producto-horizontal;
     border-right: $borde-producto-horizontal;
+    text-transform: capitalize;
 
     &:nth-child(odd) {
       background-color: colores.$baseD1;

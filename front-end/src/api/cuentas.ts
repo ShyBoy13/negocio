@@ -1,4 +1,4 @@
-import type { Productos } from "@/types";
+import type { ProductosTipo } from "@/types";
 
 const url = `http://${window.location.hostname}:3000/recibos`;
 const headers = {
@@ -7,7 +7,7 @@ const headers = {
 };
 
 export async function insertarCuentaServidor(cuenta: {
-  productos: Productos;
+  productos: ProductosTipo;
   total: number;
   fecha: Date;
 }) {

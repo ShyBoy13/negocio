@@ -1,10 +1,10 @@
-import type { Cuenta, Cuentas } from "@/types/index";
+import type { CuentaTipo, CuentasTipo } from "@/types/index";
 import styles from "./recibos.module.scss";
 import React, { useEffect, useState } from "react";
 import { eliminarCuentaServidor, obtenerCuentasServidor } from "@/api/cuentas";
 
 export default function RecibosPag() {
-  const [cuentas, ponerCuentas] = useState<Cuentas>([]);
+  const [cuentas, ponerCuentas] = useState<CuentasTipo>([]);
   const borrarRecibo = (e: React.PointerEvent<HTMLElement>) => {
     if (e.currentTarget.dataset.id) {
       ponerCuentas(cuentas.filter((cuenta) => cuenta._id !== e.currentTarget.dataset.id));
@@ -21,18 +21,20 @@ export default function RecibosPag() {
         <p>
           Total ventas:{" "}
           <span className={styles["total-ventas__cantidad"]}>
-            {cuentas.reduce((totalVendido: number, cuenta: Cuenta) => {
+            {cuentas.reduce((totalVendido: number, cuenta: CuentaTipo) => {
               return totalVendido + cuenta.total;
             }, 0)}
           </span>
         </p>
       </div>
       <section className={styles["recibos-lista"]}>
-        {cuentas.map((cuenta: Cuenta) => {
+        {cuentas.map((cuenta: CuentaTipo) => {
           return (
             <article className={styles["recibo"]} key={cuenta._id}>
               <div className={styles["informacion"]}>
-                <span className={styles["fecha"]}>Fecha: {cuenta.fecha.toLocaleString()}</span>
+                <span className={styles["fecha"]}>
+                  Fecha: {new Date(cuenta.fecha).toLocaleString()}
+                </span>
                 <span className={styles["total"]}>Total: {cuenta.total}</span>
                 <span onClick={borrarRecibo} data-id={cuenta._id} className={styles["borrar"]}>
                   X

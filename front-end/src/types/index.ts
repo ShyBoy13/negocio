@@ -18,10 +18,11 @@ export interface ProductoTipo {
   _id: ID;
   nombre: string;
   precio: number;
+  categoria: string;
+  ingredientes: IngredientesTipo;
+  extras: ExtrasTipo;
   costo?: number;
   cantidad?: number;
-  ingredientes?: IngredientesTipo;
-  extras?: ExtrasTipo;
 }
 
 export interface ProductoCuentaTipo extends ProductoTipo {

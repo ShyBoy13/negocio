@@ -30,9 +30,11 @@
       align-items: center;
       width: 100%;
       border-bottom: 2px solid #222;
+      text-align: center;
     }
 
     .nombre,
+    .categoria,
     .precio {
       border-collapse: collapse;
       text-transform: uppercase;
@@ -45,20 +47,24 @@
     .nombre {
       height: 40px;
       padding: 0.75rem;
-      width: 80%;
+      width: 37.5%;
       -webkit-user-select: text;
       user-select: text;
     }
 
+    .categoria {
+      width: 37.5%;
+    }
+
     .precio {
       display: block;
-      width: 10%;
+      width: 12.5%;
       font-size: 1rem;
       color: colores.$precio;
     }
 
     .acciones {
-      width: 10%;
+      width: 12.5%;
       display: flex;
       padding: 0.5rem;
       justify-content: center;

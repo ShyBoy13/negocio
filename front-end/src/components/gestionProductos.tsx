@@ -83,6 +83,7 @@ const Producto = ({
       <article className={styles["producto"]}>
         <div className={styles["principal"]}>
           <div className={styles["nombre"]}>{producto.nombre}</div>
+          <div className={styles["categoria"]}>{producto.categoria}</div>
           <div className={styles["precio"]}>{producto.precio}</div>
           <div id={producto._id?.toString()} className={styles["acciones"]}>
             <button className={styles["accion"]} onClick={manejarEliminarProducto}>

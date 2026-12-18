@@ -8,18 +8,29 @@ import {
 import GestionProductos, { Ingredientes } from "@/components/gestionProductos";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
+const productoVacio: ProductoTipo = {
+  _id: "",
+  nombre: "",
+  categoria: "",
+  precio: 0,
+  costo: 0,
+  cantidad: 0,
+  ingredientes: [],
+  extras: [],
+};
+
 const AgregarProducto = ({
   agregarProducto,
 }: {
-  agregarProducto: (n: string, p: number) => void;
+  agregarProducto: (n: string, p: number, c: string) => void;
 }) => {
   const agregarProductoRef = useRef<HTMLFormElement>(null);
   const precioProductoRef = useRef<HTMLInputElement>(null);
+  const nombreProductoRef = useRef<HTMLInputElement>(null);
+  const categoriaProductoRef = useRef<HTMLInputElement>(null);
   const botonAgregarProductoRef = useRef<HTMLInputElement>(null);
-  const nombreProductoEntrada = useRef<HTMLInputElement>(null);
 
   const agregarProductoForm = agregarProductoRef.current;
-
   const manejarAgregarProducto = (
     e: MouseEvent<HTMLFormElement> | React.ChangeEvent<HTMLDivElement>,
   ) => {
@@ -31,23 +42,27 @@ const AgregarProducto = ({
     const precioProductoElem = precioProductoRef.current;
 
     if (e.target instanceof HTMLInputElement && agregarProductoForm && precioProductoElem) {
-      const elementosProductoForm = agregarProductoForm.elements;
       const precioProducto = parseFloat(precioProductoElem.value);
 
-      const nombreProducto = (
-        elementosProductoForm.namedItem("nombre-producto") as HTMLInputElement
-      ).value;
+      const nombreProducto = nombreProductoRef.current?.value;
 
+      let categoriaProducto = categoriaProductoRef.current?.value;
+      if (categoriaProducto === "") categoriaProducto = "otros";
+
+      console.log(categoriaProducto);
       if (
         e.target === botonAgregarProductoRef.current &&
-        nombreProducto !== "" &&
+        nombreProducto &&
         precioProducto &&
+        categoriaProducto &&
         agregarProductoForm.checkValidity() &&
         confirm("Esta seguro de agregar el producto: " + nombreProducto)
       ) {
         //Cambiar para que use un producto de parametro
         //O hacer una funcion en alguna parte que genere el objeto de un producto
-        agregarProducto(nombreProducto, precioProducto);
+        if (nombreProducto !== "") {
+          agregarProducto(nombreProducto, precioProducto, categoriaProducto);
+        }
       }
     }
   };
@@ -70,9 +85,8 @@ const AgregarProducto = ({
     >
       <input
         className={styles["nombre"]}
-
         name="nombre-producto"
-        ref={nombreProductoEntrada}
+        ref={nombreProductoRef}
         required
         type="text"
         placeholder="Nombre"
@@ -84,6 +98,13 @@ const AgregarProducto = ({
         ref={precioProductoRef}
         type="number"
         placeholder="Precio"
+      />
+      <input
+        className={styles["categoria"]}
+        name="categoria-producto"
+        ref={categoriaProductoRef}
+        type="text"
+        placeholder="Categoria"
       />
       <input
         ref={botonAgregarProductoRef}
@@ -229,9 +250,10 @@ const AgregarExtras = ({
           agregarExtraForm.querySelector<HTMLInputElement>('[name="costo-extra"]')?.value;
 
         console.log(nombre, precio, costo);
-        if (nombre && precio && costo) {
-          const precioNumero = isNaN(parseFloat(precio)) ? 0 : parseFloat(costo);
-          const costoNumero = isNaN(parseFloat(costo)) ? 0 : parseFloat(costo);
+        if (nombre && precio) {
+          const precioNumero = isNaN(parseFloat(precio)) ? 0 : parseFloat(precio);
+          let costoNumero = 0;
+          if (costo) costoNumero = isNaN(parseFloat(costo)) && parseFloat(costo);
 
           agregarExtra(nombre, precioNumero, costoNumero);
         }
@@ -272,13 +294,7 @@ const AgregarExtras = ({
         step="0.01"
         placeholder="Precio"
       />
-      <input
-        className={styles["costo"]}
-        type="number"
-        required
-        name="costo-extra"
-        placeholder="Costo"
-      />
+      <input className={styles["costo"]} type="number" name="costo-extra" placeholder="Costo" />
       <input
         id={styles["boton-agregar-extra"]}
         ref={botonAgregarExtraRef}
@@ -298,18 +314,20 @@ const AgregarExtras = ({
 const ProductoFormulario = ({
   agregarProductoSv,
 }: {
-  agregarProductoSv: (
-    ings: IngredientesTipo,
-    nombre: string,
-    precio: number,
-    extras: ExtrasTipo,
-  ) => void;
+  agregarProductoSv: (p: ProductoTipo) => void;
 }) => {
   const [ingredientes, ponerIngredientes] = useState<IngredientesTipo>([]);
   const [extras, ponerExtras] = useState<ExtrasTipo>([]);
 
-  const agregarProducto = (nombre: string, precio: number) => {
-    agregarProductoSv(ingredientes, nombre, precio, extras);
+  const agregarProducto = (nombre: string, precio: number, categoria: string) => {
+    console.log(nombre, precio, categoria);
+    const productoNuevo = Object.assign({}, productoVacio);
+    productoNuevo.ingredientes = ingredientes;
+    productoNuevo.extras = extras;
+    productoNuevo.nombre = nombre;
+    productoNuevo.precio = precio;
+    productoNuevo.categoria = categoria;
+    agregarProductoSv(productoNuevo);
   };
 
   const agregarIngrediete = (nombre: string, costo: number, cantidad: number, medida: string) => {
@@ -356,24 +374,12 @@ export default function GestionPag() {
     }
   };
 
-  const agregarProductoSv = async (
-    ingredientes: IngredientesTipo,
-    nombre: string,
-    precio: number = 0,
-    extras: ExtrasTipo,
-  ) => {
-    const producto: ProductoTipo = {
-      _id: undefined,
-      ingredientes,
-      nombre,
-      precio,
-      extras,
-    };
+  const agregarProductoSv = async (producto: ProductoTipo) => {
+    console.log(producto);
     const productoId = await insertarProductoServidor(producto);
     if (productoId) {
       producto._id = productoId;
       ponerProductos(productos.concat(producto));
-      console.log(producto);
     }
   };
 
@@ -387,6 +393,7 @@ export default function GestionPag() {
       <section className={styles["productos-contenedor"]}>
         <article className={styles["cabecera"]}>
           <div className={styles["nombre"]}>Nombre</div>
+          <div className={styles["categoria"]}>Categoria</div>
           <div className={styles["precio"]}>Precio</div>
         </article>
         <GestionProductos productos={productos} productoAccion={eliminarProducto} />

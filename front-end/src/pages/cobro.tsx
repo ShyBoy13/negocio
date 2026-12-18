@@ -8,14 +8,81 @@ import type { CuentaTipo, ProductoCuentaTipo, ProductosTipo } from "@/types/inde
 import { obtenerProductosServidor } from "@/api/productos";
 import BusquedaProductos from "@/components/cobroProductosBusqueda";
 
-const CuentaCliente = ({
-  cuenta,
-  mandarCuenta,
+const Categoria = ({
+  categoria,
+  seleccionarCategoria,
+}: {
+  categoria: string;
+  seleccionarCategoria: (c: string) => void;
+}) => {
+  const seleccionarCategoriaRef = useRef<HTMLDivElement>(null);
+  const manjearSeleccionarCategoria = () => {
+    const seleccionarCategoriaElem = seleccionarCategoriaRef.current;
+    if (seleccionarCategoriaElem && seleccionarCategoriaElem.dataset.categoria)
+      seleccionarCategoria(seleccionarCategoriaElem.dataset.categoria);
+  };
+
+  return (
+    <div
+      ref={seleccionarCategoriaRef}
+      onClick={manjearSeleccionarCategoria}
+      data-categoria={categoria}
+      className={styles["categoria"]}
+    >
+      {categoria}
+    </div>
+  );
+};
+
+const Categorias = ({
+  productos,
   productoAccion,
 }: {
-  cuenta: CuentaTipo;
-  mandarCuenta: () => void;
+  productos: ProductosTipo;
   productoAccion: (p_id: string, accion: string) => void;
+}) => {
+  const categorias = productos.reduce((arr: string[], p) => {
+    if (!arr.includes(p.categoria)) return arr.concat(p.categoria);
+    return arr;
+  }, []);
+  const [productosFiltrados, ponerProductosFiltrados] = useState<ProductosTipo>([]);
+  const [categoriaSeleccionada, ponerCategoriaSeleccionada] = useState(false);
+
+  const seleccionarCategoria = (categoria: string) => {
+    ponerCategoriaSeleccionada(true);
+    ponerProductosFiltrados(productos.filter((p) => p.categoria === categoria));
+  };
+
+  const volverCategorias = () => {
+    ponerCategoriaSeleccionada(false);
+  };
+
+  if (categoriaSeleccionada) {
+    return (
+      <>
+        <button onClick={volverCategorias} className={styles["boton-volver-categorias"]}>
+          {"<"}
+        </button>
+        <BusquedaProductos productos={productosFiltrados} productoAccion={productoAccion} />
+      </>
+    );
+  } else {
+    return (
+      <section className={styles["categorias"]}>
+        {categorias.map((c) => (
+          <Categoria categoria={c} seleccionarCategoria={seleccionarCategoria} />
+        ))}
+      </section>
+    );
+  }
+};
+
+const CuentaCliente = ({
+  cuenta,
+  terminarCuenta,
+}: {
+  cuenta: CuentaTipo;
+  terminarCuenta: () => void;
 }) => {
   const [pago, ponerPago] = useState(0);
 
@@ -24,8 +91,8 @@ const CuentaCliente = ({
   const valorDolarRef = useRef<HTMLInputElement>(null);
   const pagoRef = useRef<HTMLInputElement>(null);
 
-  const aceptarCuenta = () => {
-    if (confirm("La cuenta es correcta?")) mandarCuenta();
+  const manejarTerminarCuenta = () => {
+    if (confirm("La cuenta es correcta?")) terminarCuenta();
   };
 
   const calcularCambio = () => {
@@ -65,14 +132,22 @@ const CuentaCliente = ({
 
   return (
     <section className={styles["cuenta-cont"]}>
-      <div className={styles["cuenta-productos-cont"]}>
-        <ProductosCobro productos={cuenta.productos} productoAccion={productoAccion} />
-      </div>
+      <ProductosCobro productos={cuenta.productos} />
       <div className={styles["cuenta-total"]}>
         <span>Total: {cuenta.productos.length > 0 ? cuenta.total : 0}</span>
       </div>
       <div className={styles["cuenta-cambio"]}>
         <div className={styles["cuenta-cambio-contenido"]} onChange={calcularCambio}>
+          <input
+            onChange={calcularCambio}
+            placeholder="MXN"
+            className={styles["pago"]}
+            ref={pagoRef}
+            type="number"
+            name="pago"
+            id="cuenta-monto"
+          />
+          <Cambio pago={pago} totalProductos={cuenta.total} />
           <div className={styles["dolar-calculo"]}>
             <input
               placeholder="USD"
@@ -91,24 +166,14 @@ const CuentaCliente = ({
               min={0}
             />
           </div>
-          <input
-            onChange={calcularCambio}
-            placeholder="MXN"
-            className={styles["pago"]}
-            ref={pagoRef}
-            type="number"
-            name="pago"
-            id="cuenta-monto"
-          />
-          <Cambio pago={pago} totalProductos={cuenta.total} />
         </div>
       </div>
       <button
         className={styles["cuenta-aceptar"]}
         disabled={cuenta.productos.length == 0}
-        onClick={aceptarCuenta}
+        onClick={manejarTerminarCuenta}
       >
-        Aceptar
+        Terminar
       </button>
     </section>
   );
@@ -137,31 +202,31 @@ export default function CobroPag() {
   const cuentaVacia: CuentaTipo = { productos: [], fecha: new Date(), total: 0 };
   const [cuenta, ponerCuenta] = useState<CuentaTipo>(cuentaVacia);
   const [productos, ponerProductos] = useState<ProductosTipo>([]);
+  const [productosAceptados, ponerProductosAceptados] = useState(false);
 
   const agregarProducto = (id: string, accion: string) => {
+    console.log(id, accion);
     if (!(id && accion === "seleccionar")) return;
+    console.log("agregando producto");
     const cuentaProductosObj = Object.assign({}, cuenta);
     const productoRepetido = cuentaProductosObj.productos.find(
       (productoObj) => productoObj._id == id,
     );
 
     if (productoRepetido) {
-      console.log("producto repetido", productoRepetido);
-      console.log(productoRepetido.cantidad);
       productoRepetido.cantidad += 1;
-      console.log("producto repetido + 1 cantidad", productoRepetido);
     } else {
       const producto: ProductoCuentaTipo = Object.assign(
         { cantidad: 1 },
         productos.find((p) => p._id == id),
       );
-      console.log("no es repetido");
       cuentaProductosObj.productos.push(producto);
     }
     cuentaProductosObj.total = cuentaProductosObj.productos.reduce(
       (total, producto) => total + producto.precio * producto.cantidad,
       0,
     );
+    console.log(cuentaProductosObj);
     ponerCuenta(cuentaProductosObj);
   };
 
@@ -187,11 +252,17 @@ export default function CobroPag() {
     ponerCuenta(cuentaProductosObj);
   };
 
+  const aceptarCuenta = () => {
+    console.log("aceptar cuenta");
+    ponerProductosAceptados(!productosAceptados);
+  };
+
   const terminarCuenta = () => {
-    const cuentaTerminada = Object.assign({}, cuenta);
-    cuentaTerminada.fecha = new Date();
-    insertarCuentaServidor(cuentaTerminada);
+    const cuentaNueva = Object.assign({}, cuenta);
+    cuentaNueva.fecha = new Date();
+    insertarCuentaServidor(cuentaNueva);
     ponerCuenta(cuentaVacia);
+    ponerProductosAceptados(false);
   };
 
   useEffect(() => {
@@ -202,12 +273,16 @@ export default function CobroPag() {
 
   return (
     <main className={styles["cobro-app"]}>
-      <BusquedaProductos productos={productos} productoAccion={agregarProducto} />
-      <CuentaCliente
-        cuenta={cuenta}
-        mandarCuenta={terminarCuenta}
-        productoAccion={quitarProducto}
-      />
+      <Categorias productos={productos} productoAccion={agregarProducto} />
+      {cuenta.productos.length > 0 && (
+        <div className={styles["productos-cliente"]}>
+          <ProductosCobro productos={cuenta.productos} productoAccion={quitarProducto} />
+          <button className={styles["aceptar-cuenta"]} onClick={aceptarCuenta}>
+            {productosAceptados ? <span className={styles["cancelar"]}>✖</span> : "✔"}
+          </button>
+        </div>
+      )}
+      {productosAceptados && <CuentaCliente cuenta={cuenta} terminarCuenta={terminarCuenta} />}
     </main>
   );
 }
